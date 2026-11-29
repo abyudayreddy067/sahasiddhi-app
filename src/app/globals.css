@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    /* Pure Clean White & Warm Ivory Palette (No Dark Mode) */
+    --background: 0 0% 100%; /* Pure Clean White #FFFFFF */
+    --foreground: 28 20% 18%; /* Deep Charcoal Brown #2B2521 */
+    --card: 40 33% 98%; /* Warm Ivory / Cream #FAF8F5 */
+    --card-foreground: 28 20% 18%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 28 20% 18%;
+    --primary: 38 65% 42%; /* Antique Gold #B47818 */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 40 20% 95%; /* Soft Sandstone #F5F2EB */
+    --secondary-foreground: 28 20% 18%;
+    --muted: 40 15% 94%;
+    --muted-foreground: 28 10% 45%;
+    --accent: 38 45% 92%;
+    --accent-foreground: 38 65% 25%;
+    --destructive: 12 70% 48%; /* Terracotta #C2410C */
+    --destructive-foreground: 0 0% 100%;
+    --border: 35 15% 88%; /* Soft Border #E5DFC</code> */
+    --input: 35 15% 88%;
+    --ring: 38 65% 42%;
+    --radius: 1rem;
+  }
+}
+
+body {
+  background-color: #FAF8F5;
+  color: #2b2521;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* Custom Scrollbar for Calm Aesthetic */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d4cebe;
+  border-radius: 9999px;
+}
