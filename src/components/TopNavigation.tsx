@@ -11,7 +11,13 @@ import {
   Crown,
   BarChart3,
   TrendingUp,
-  Activity
+  Activity,
+  HeartPulse,
+  Compass,
+  BookOpen,
+  Scale,
+  Smartphone,
+  FileText
 } from 'lucide-react';
 
 export const TopNavigation: React.FC = () => {
@@ -90,71 +96,24 @@ export const TopNavigation: React.FC = () => {
           </div>
         </div>
 
-        {/* Clean Secondary Navigation */}
-        <div className="flex items-center space-x-1 sm:space-x-3 overflow-x-auto py-2 border-t border-[#E8E2D5] no-scrollbar text-xs font-medium">
+        {/* Organized Clean Secondary Navigation with Progressive Groups */}
+        <div className="flex items-center space-x-1 sm:space-x-2 overflow-x-auto py-2 border-t border-[#E8E2D5] no-scrollbar text-xs font-medium">
+          {/* PERSONAL */}
           <button
             onClick={() => setActiveTab(currentUser.id === 'usr_nitish' ? 'nitish-tab' : 'abyuday-tab')}
-            className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-all flex items-center gap-1.5 ${
+            className={`px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-all flex items-center gap-1.5 ${
               activeTab === 'nitish-tab' || activeTab === 'abyuday-tab'
                 ? 'bg-[#F5EEDC] text-[#9A6700] border border-[#DFD3BA] font-semibold'
                 : 'text-[#78716C] hover:text-[#2B2521]'
             }`}
           >
             <User className="w-3.5 h-3.5" />
-            <span>My Tasks &amp; Habits ({currentUser.full_name})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('calendar-stats')}
-            className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-all flex items-center gap-1.5 ${
-              activeTab === 'calendar-stats'
-                ? 'bg-[#F5EEDC] text-[#9A6700] border border-[#DFD3BA] font-semibold'
-                : 'text-[#78716C] hover:text-[#2B2521]'
-            }`}
-          >
-            <Calendar className="w-3.5 h-3.5" />
-            <span>Interactive Calendar</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('dedicated-stats')}
-            className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-all flex items-center gap-1.5 ${
-              activeTab === 'dedicated-stats'
-                ? 'bg-[#F5EEDC] text-[#9A6700] border border-[#DFD3BA] font-semibold'
-                : 'text-[#78716C] hover:text-[#2B2521]'
-            }`}
-          >
-            <BarChart3 className="w-3.5 h-3.5" />
-            <span>Dedicated Statistics</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('weekly-review')}
-            className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-all flex items-center gap-1.5 ${
-              activeTab === 'weekly-review'
-                ? 'bg-[#F5EEDC] text-[#9A6700] border border-[#DFD3BA] font-semibold'
-                : 'text-[#78716C] hover:text-[#2B2521]'
-            }`}
-          >
-            <TrendingUp className="w-3.5 h-3.5" />
-            <span>Weekly Review</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('shared-hub')}
-            className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-all flex items-center gap-1.5 ${
-              activeTab === 'shared-hub'
-                ? 'bg-[#F5EEDC] text-[#9A6700] border border-[#DFD3BA] font-semibold'
-                : 'text-[#78716C] hover:text-[#2B2521]'
-            }`}
-          >
-            <Users className="w-3.5 h-3.5" />
-            <span>Shared Companion</span>
+            <span>My Habits</span>
           </button>
 
           <button
             onClick={() => setActiveTab('planner')}
-            className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-all flex items-center gap-1.5 ${
+            className={`px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-all flex items-center gap-1.5 ${
               activeTab === 'planner'
                 ? 'bg-[#F5EEDC] text-[#9A6700] border border-[#DFD3BA] font-semibold'
                 : 'text-[#78716C] hover:text-[#2B2521]'
@@ -165,15 +124,144 @@ export const TopNavigation: React.FC = () => {
           </button>
 
           <button
+            onClick={() => setActiveTab('calendar-stats')}
+            className={`px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-all flex items-center gap-1.5 ${
+              activeTab === 'calendar-stats'
+                ? 'bg-[#F5EEDC] text-[#9A6700] border border-[#DFD3BA] font-semibold'
+                : 'text-[#78716C] hover:text-[#2B2521]'
+            }`}
+          >
+            <Calendar className="w-3.5 h-3.5" />
+            <span>Calendar</span>
+          </button>
+
+          <div className="h-4 w-px bg-[#E8E2D5] mx-1" />
+
+          {/* LIFE DEVELOPMENT PILLARS */}
+          <button
+            onClick={() => setActiveTab('six-pillars')}
+            className={`px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-all flex items-center gap-1.5 ${
+              activeTab === 'six-pillars'
+                ? 'bg-[#EBF5ED] text-[#15803D] border border-[#B7E4BE] font-semibold'
+                : 'text-[#78716C] hover:text-[#2B2521]'
+            }`}
+          >
+            <HeartPulse className="w-3.5 h-3.5 text-[#15803D]" />
+            <span>Six Pillars</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('life-balance')}
+            className={`px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-all flex items-center gap-1.5 ${
+              activeTab === 'life-balance'
+                ? 'bg-[#F5EEDC] text-[#9A6700] border border-[#DFD3BA] font-semibold'
+                : 'text-[#78716C] hover:text-[#2B2521]'
+            }`}
+          >
+            <Activity className="w-3.5 h-3.5 text-[#C2820C]" />
+            <span>Balance Wheel</span>
+          </button>
+
+          <div className="h-4 w-px bg-[#E8E2D5] mx-1" />
+
+          {/* PERSONAL GROWTH */}
+          <button
+            onClick={() => setActiveTab('life-vision')}
+            className={`px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-all flex items-center gap-1.5 ${
+              activeTab === 'life-vision'
+                ? 'bg-[#F5EEDC] text-[#9A6700] border border-[#DFD3BA] font-semibold'
+                : 'text-[#78716C] hover:text-[#2B2521]'
+            }`}
+          >
+            <Compass className="w-3.5 h-3.5 text-[#C2820C]" />
+            <span>Life Vision</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('knowledge-vault')}
+            className={`px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-all flex items-center gap-1.5 ${
+              activeTab === 'knowledge-vault'
+                ? 'bg-[#F5EEDC] text-[#9A6700] border border-[#DFD3BA] font-semibold'
+                : 'text-[#78716C] hover:text-[#2B2521]'
+            }`}
+          >
+            <BookOpen className="w-3.5 h-3.5 text-[#C2820C]" />
+            <span>Knowledge Vault</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('decision-journal')}
+            className={`px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-all flex items-center gap-1.5 ${
+              activeTab === 'decision-journal'
+                ? 'bg-[#F5EEDC] text-[#9A6700] border border-[#DFD3BA] font-semibold'
+                : 'text-[#78716C] hover:text-[#2B2521]'
+            }`}
+          >
+            <Scale className="w-3.5 h-3.5 text-[#C2820C]" />
+            <span>Decision Journal</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('digital-discipline')}
+            className={`px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-all flex items-center gap-1.5 ${
+              activeTab === 'digital-discipline'
+                ? 'bg-[#F5EEDC] text-[#9A6700] border border-[#DFD3BA] font-semibold'
+                : 'text-[#78716C] hover:text-[#2B2521]'
+            }`}
+          >
+            <Smartphone className="w-3.5 h-3.5 text-[#C2820C]" />
+            <span>Digital Discipline</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('sunday-audit')}
+            className={`px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-all flex items-center gap-1.5 ${
+              activeTab === 'sunday-audit'
+                ? 'bg-[#F5EEDC] text-[#9A6700] border border-[#DFD3BA] font-semibold'
+                : 'text-[#78716C] hover:text-[#2B2521]'
+            }`}
+          >
+            <FileText className="w-3.5 h-3.5 text-[#C2820C]" />
+            <span>Sunday Review</span>
+          </button>
+
+          <div className="h-4 w-px bg-[#E8E2D5] mx-1" />
+
+          {/* SHARED & HEAD */}
+          <button
+            onClick={() => setActiveTab('dedicated-stats')}
+            className={`px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-all flex items-center gap-1.5 ${
+              activeTab === 'dedicated-stats'
+                ? 'bg-[#F5EEDC] text-[#9A6700] border border-[#DFD3BA] font-semibold'
+                : 'text-[#78716C] hover:text-[#2B2521]'
+            }`}
+          >
+            <BarChart3 className="w-3.5 h-3.5" />
+            <span>Statistics</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('shared-hub')}
+            className={`px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-all flex items-center gap-1.5 ${
+              activeTab === 'shared-hub'
+                ? 'bg-[#F5EEDC] text-[#9A6700] border border-[#DFD3BA] font-semibold'
+                : 'text-[#78716C] hover:text-[#2B2521]'
+            }`}
+          >
+            <Users className="w-3.5 h-3.5" />
+            <span>Shared Hub</span>
+          </button>
+
+          <button
             onClick={() => setActiveTab('head-selection')}
-            className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-all flex items-center gap-1.5 ${
+            className={`px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-all flex items-center gap-1.5 ${
               activeTab === 'head-selection'
                 ? 'bg-[#F5EEDC] text-[#9A6700] border border-[#DFD3BA] font-semibold'
                 : 'text-[#78716C] hover:text-[#2B2521]'
             }`}
           >
             <Crown className="w-3.5 h-3.5" />
-            <span>Mutual Head Approval</span>
+            <span>Mutual Head</span>
           </button>
         </div>
       </div>

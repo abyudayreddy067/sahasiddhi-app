@@ -240,3 +240,163 @@ export interface HeadAppointmentApproval {
   remarks?: string;
   created_at: string;
 }
+
+// ==============================================================================
+// COMPLETE LIFE DEVELOPMENT SYSTEM DOMAIN INTERFACES
+// ==============================================================================
+
+export type LifePillar = 'physical' | 'mental' | 'career' | 'finance' | 'social' | 'spiritual';
+
+export interface PhysicalHealthLog {
+  id: string;
+  user_id: string;
+  date: string;
+  steps: number;
+  water_liters: number;
+  sleep_hours: number;
+  workout_mins: number;
+  workout_type?: string;
+  notes?: string;
+  created_at: string;
+}
+
+export interface MentalWellnessLog {
+  id: string;
+  user_id: string;
+  date: string;
+  mood_score: number; // 1-5
+  stress_level: number; // 1-5
+  gratitude_text?: string;
+  reflection_notes?: string;
+  is_private: boolean;
+  created_at: string;
+}
+
+export interface CareerMilestone {
+  id: string;
+  user_id: string;
+  title: string;
+  track: 'DSA' | 'Development' | 'Interview Prep' | 'Certifications' | 'System Design' | 'Aptitude';
+  target_count: number;
+  completed_count: number;
+  target_date?: string;
+  status: 'in_progress' | 'completed' | 'paused';
+  notes?: string;
+  is_shared: boolean;
+  created_at: string;
+}
+
+export interface FinancialRecord {
+  id: string;
+  user_id: string;
+  type: 'income' | 'expense' | 'savings_deposit';
+  category: 'Food' | 'Learning' | 'Rent' | 'Tech' | 'Health' | 'Investment' | 'Misc';
+  amount: number;
+  date: string;
+  description?: string;
+  is_private: boolean;
+  created_at: string;
+}
+
+export interface SocialDevelopmentLog {
+  id: string;
+  user_id: string;
+  date: string;
+  activity_type: 'family_time' | 'friend_connect' | 'act_of_kindness' | 'volunteering' | 'mentorship';
+  title: string;
+  duration_mins: number;
+  reflection?: string;
+  is_shared: boolean;
+  created_at: string;
+}
+
+export interface SpiritualLog {
+  id: string;
+  user_id: string;
+  date: string;
+  practice_type: 'meditation' | 'prayer' | 'scripture_reading' | 'chanting' | 'seva' | 'reflection';
+  title: string;
+  duration_mins: number;
+  count_or_pages: number;
+  notes?: string;
+  is_private: boolean;
+  created_at: string;
+}
+
+export interface LifeVisionGoal {
+  id: string;
+  user_id: string;
+  horizon: '1_year' | '3_year' | '5_year';
+  pillar: LifePillar;
+  title: string;
+  description?: string;
+  target_date?: string;
+  progress_percentage: number;
+  quarterly_breakdown?: Array<{ quarter: string; action: string; completed: boolean }>;
+  is_shared: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface KnowledgeNote {
+  id: string;
+  user_id: string;
+  title: string;
+  category: 'Book Summary' | 'DSA & System Design' | 'Mindset' | 'Life Lesson' | 'Finance' | 'Career';
+  content: string;
+  tags: string[];
+  is_favorite: boolean;
+  is_shared: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DecisionLog {
+  id: string;
+  user_id: string;
+  title: string;
+  date: string;
+  situation: string;
+  options_considered: string;
+  final_choice: string;
+  reasoning: string;
+  expected_outcome?: string;
+  actual_outcome?: string;
+  review_date?: string;
+  lessons_learned?: string;
+  is_reviewed: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DigitalWellnessLog {
+  id: string;
+  user_id: string;
+  date: string;
+  screen_time_mins: number;
+  deep_work_mins: number;
+  no_phone_morning: boolean;
+  no_phone_bedtime: boolean;
+  distraction_count: number;
+  distraction_notes?: string;
+  created_at: string;
+}
+
+export interface LifeAudit {
+  id: string;
+  user_id: string;
+  audit_type: 'sunday_review' | 'monthly_audit';
+  period_label: string;
+  q_accomplishments?: string;
+  q_learnings?: string;
+  q_time_wasters?: string;
+  q_health_review?: string;
+  q_career_review?: string;
+  q_spiritual_review?: string;
+  q_relationship_review?: string;
+  q_mistakes_avoid?: string;
+  q_top_priorities?: string;
+  pillar_scores?: Record<LifePillar, number>;
+  is_private: boolean;
+  created_at: string;
+}

@@ -17,7 +17,18 @@ import {
   HeadAppointmentProposal,
   HeadAppointmentApproval,
   FrequencyType,
-  ScheduleConfig
+  ScheduleConfig,
+  PhysicalHealthLog,
+  MentalWellnessLog,
+  CareerMilestone,
+  FinancialRecord,
+  SocialDevelopmentLog,
+  SpiritualLog,
+  LifeVisionGoal,
+  KnowledgeNote,
+  DecisionLog,
+  DigitalWellnessLog,
+  LifeAudit
 } from '@/types/database';
 import { FRIEND_NITISH, FRIEND_ABYUDAY, INITIAL_GROUP } from '@/lib/initialData';
 import { evaluateFrequencyProgress } from '@/lib/frequencyScoring';
@@ -40,6 +51,18 @@ interface AppContextType {
   goals: Goal[];
   headProposals: HeadAppointmentProposal[];
   headApprovals: HeadAppointmentApproval[];
+  // 6 Pillars & Life Development Systems State
+  physicalLogs: PhysicalHealthLog[];
+  mentalLogs: MentalWellnessLog[];
+  careerMilestones: CareerMilestone[];
+  financialRecords: FinancialRecord[];
+  socialLogs: SocialDevelopmentLog[];
+  spiritualLogs: SpiritualLog[];
+  visionGoals: LifeVisionGoal[];
+  knowledgeNotes: KnowledgeNote[];
+  decisionLogs: DecisionLog[];
+  digitalLogs: DigitalWellnessLog[];
+  lifeAudits: LifeAudit[];
   activeTab: string;
   setActiveTab: (tab: string) => void;
   selectedDate: string;
@@ -47,6 +70,19 @@ interface AppContextType {
   theme: 'light' | 'dark';
   toggleTheme: () => void;
   // Dynamic Actions
+  savePhysicalLog: (log: Omit<PhysicalHealthLog, 'id' | 'created_at'>) => Promise<void>;
+  saveMentalLog: (log: Omit<MentalWellnessLog, 'id' | 'created_at'>) => Promise<void>;
+  saveCareerMilestone: (milestone: Omit<CareerMilestone, 'id' | 'created_at'>) => Promise<void>;
+  updateCareerMilestoneProgress: (id: string, completedCount: number) => Promise<void>;
+  saveFinancialRecord: (record: Omit<FinancialRecord, 'id' | 'created_at'>) => Promise<void>;
+  saveSocialLog: (log: Omit<SocialDevelopmentLog, 'id' | 'created_at'>) => Promise<void>;
+  saveSpiritualLog: (log: Omit<SpiritualLog, 'id' | 'created_at'>) => Promise<void>;
+  saveVisionGoal: (goal: Omit<LifeVisionGoal, 'id' | 'created_at' | 'updated_at'>) => Promise<void>;
+  updateVisionGoalProgress: (id: string, progress: number) => Promise<void>;
+  saveKnowledgeNote: (note: Omit<KnowledgeNote, 'id' | 'created_at' | 'updated_at'>) => Promise<void>;
+  saveDecisionLog: (decision: Omit<DecisionLog, 'id' | 'created_at' | 'updated_at'>) => Promise<void>;
+  saveDigitalLog: (log: Omit<DigitalWellnessLog, 'id' | 'created_at'>) => Promise<void>;
+  saveLifeAudit: (audit: Omit<LifeAudit, 'id' | 'created_at'>) => Promise<void>;
   createTask: (taskData: any, nTarget: number, aTarget: number) => Promise<void>;
   createTaskWithFrequency: (
     taskData: Omit<Task, 'id' | 'created_at' | 'updated_at'>,
@@ -87,10 +123,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [goals, setGoals] = useState<Goal[]>([]);
   const [headProposals, setHeadProposals] = useState<HeadAppointmentProposal[]>([]);
   const [headApprovals, setHeadApprovals] = useState<HeadAppointmentApproval[]>([]);
+  
+  // 6 Pillars & Life Development Systems State
+  const [physicalLogs, setPhysicalLogs] = useState<PhysicalHealthLog[]>([]);
+  const [mentalLogs, setMentalLogs] = useState<MentalWellnessLog[]>([]);
+  const [careerMilestones, setCareerMilestones] = useState<CareerMilestone[]>([]);
+  const [financialRecords, setFinancialRecords] = useState<FinancialRecord[]>([]);
+  const [socialLogs, setSocialLogs] = useState<SocialDevelopmentLog[]>([]);
+  const [spiritualLogs, setSpiritualLogs] = useState<SpiritualLog[]>([]);
+  const [visionGoals, setVisionGoals] = useState<LifeVisionGoal[]>([]);
+  const [knowledgeNotes, setKnowledgeNotes] = useState<KnowledgeNote[]>([]);
+  const [decisionLogs, setDecisionLogs] = useState<DecisionLog[]>([]);
+  const [digitalLogs, setDigitalLogs] = useState<DigitalWellnessLog[]>([]);
+  const [lifeAudits, setLifeAudits] = useState<LifeAudit[]>([]);
+
   const [categories, setCategories] = useState<TaskCategory[]>([
-    { id: 'cat_health', name: 'Health & Fitness', slug: 'health-fitness', icon: 'HeartPulse', color: '#10b981' },
-    { id: 'cat_digital', name: 'Digital Discipline', slug: 'digital-discipline', icon: 'Smartphone', color: '#f59e0b' },
-    { id: 'cat_career', name: 'Learning & Career', slug: 'learning-career', icon: 'Code2', color: '#3b82f6' }
+    { id: 'cat_health', name: 'Physical Health', slug: 'physical', icon: 'HeartPulse', color: '#10b981' },
+    { id: 'cat_mental', name: 'Mental & Emotional', slug: 'mental', icon: 'Smile', color: '#8b5cf6' },
+    { id: 'cat_career', name: 'Career & Learning', slug: 'career', icon: 'Code2', color: '#3b82f6' },
+    { id: 'cat_finance', name: 'Financial Discipline', slug: 'finance', icon: 'Wallet', color: '#f59e0b' },
+    { id: 'cat_social', name: 'Social & Kindness', slug: 'social', icon: 'Users', color: '#ec4899' },
+    { id: 'cat_spiritual', name: 'Spiritual Growth', slug: 'spiritual', icon: 'Flame', color: '#d97706' }
   ]);
 
   const [activeTab, setActiveTab] = useState<string>('nitish-tab');
@@ -127,6 +180,40 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     const storedUser = localStorage.getItem('sahasiddhi_auth_user');
     if (storedUser) setCurrentUser(JSON.parse(storedUser));
+
+    // Restore 6 Pillars & Systems
+    const sPhys = localStorage.getItem('sahasiddhi_physical_logs');
+    if (sPhys) setPhysicalLogs(JSON.parse(sPhys));
+
+    const sMent = localStorage.getItem('sahasiddhi_mental_logs');
+    if (sMent) setMentalLogs(JSON.parse(sMent));
+
+    const sCar = localStorage.getItem('sahasiddhi_career_milestones');
+    if (sCar) setCareerMilestones(JSON.parse(sCar));
+
+    const sFin = localStorage.getItem('sahasiddhi_financial_records');
+    if (sFin) setFinancialRecords(JSON.parse(sFin));
+
+    const sSoc = localStorage.getItem('sahasiddhi_social_logs');
+    if (sSoc) setSocialLogs(JSON.parse(sSoc));
+
+    const sSpi = localStorage.getItem('sahasiddhi_spiritual_logs');
+    if (sSpi) setSpiritualLogs(JSON.parse(sSpi));
+
+    const sVis = localStorage.getItem('sahasiddhi_vision_goals');
+    if (sVis) setVisionGoals(JSON.parse(sVis));
+
+    const sNote = localStorage.getItem('sahasiddhi_knowledge_notes');
+    if (sNote) setKnowledgeNotes(JSON.parse(sNote));
+
+    const sDec = localStorage.getItem('sahasiddhi_decision_logs');
+    if (sDec) setDecisionLogs(JSON.parse(sDec));
+
+    const sDigi = localStorage.getItem('sahasiddhi_digital_logs');
+    if (sDigi) setDigitalLogs(JSON.parse(sDigi));
+
+    const sAud = localStorage.getItem('sahasiddhi_life_audits');
+    if (sAud) setLifeAudits(JSON.parse(sAud));
   }, []);
 
   const toggleTheme = () => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
@@ -497,6 +584,149 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   };
 
+  // Actions for 6 Pillars & Life Development Modules
+  const savePhysicalLog = async (logData: Omit<PhysicalHealthLog, 'id' | 'created_at'>) => {
+    const newLog: PhysicalHealthLog = { ...logData, id: `phys_${Date.now()}`, created_at: new Date().toISOString() };
+    setPhysicalLogs((prev) => {
+      const filtered = prev.filter((l) => !(l.user_id === logData.user_id && l.date === logData.date));
+      const up = [newLog, ...filtered];
+      localStorage.setItem('sahasiddhi_physical_logs', JSON.stringify(up));
+      return up;
+    });
+  };
+
+  const saveMentalLog = async (logData: Omit<MentalWellnessLog, 'id' | 'created_at'>) => {
+    const newLog: MentalWellnessLog = { ...logData, id: `ment_${Date.now()}`, created_at: new Date().toISOString() };
+    setMentalLogs((prev) => {
+      const filtered = prev.filter((l) => !(l.user_id === logData.user_id && l.date === logData.date));
+      const up = [newLog, ...filtered];
+      localStorage.setItem('sahasiddhi_mental_logs', JSON.stringify(up));
+      return up;
+    });
+  };
+
+  const saveCareerMilestone = async (milestone: Omit<CareerMilestone, 'id' | 'created_at'>) => {
+    const newMilestone: CareerMilestone = { ...milestone, id: `car_${Date.now()}`, created_at: new Date().toISOString() };
+    setCareerMilestones((prev) => {
+      const up = [newMilestone, ...prev];
+      localStorage.setItem('sahasiddhi_career_milestones', JSON.stringify(up));
+      return up;
+    });
+  };
+
+  const updateCareerMilestoneProgress = async (id: string, completedCount: number) => {
+    setCareerMilestones((prev) => {
+      const up = prev.map((m) =>
+        m.id === id
+          ? {
+              ...m,
+              completed_count: completedCount,
+              status: completedCount >= m.target_count ? ('completed' as const) : ('in_progress' as const)
+            }
+          : m
+      );
+      localStorage.setItem('sahasiddhi_career_milestones', JSON.stringify(up));
+      return up;
+    });
+  };
+
+  const saveFinancialRecord = async (record: Omit<FinancialRecord, 'id' | 'created_at'>) => {
+    const newRecord: FinancialRecord = { ...record, id: `fin_${Date.now()}`, created_at: new Date().toISOString() };
+    setFinancialRecords((prev) => {
+      const up = [newRecord, ...prev];
+      localStorage.setItem('sahasiddhi_financial_records', JSON.stringify(up));
+      return up;
+    });
+  };
+
+  const saveSocialLog = async (logData: Omit<SocialDevelopmentLog, 'id' | 'created_at'>) => {
+    const newLog: SocialDevelopmentLog = { ...logData, id: `soc_${Date.now()}`, created_at: new Date().toISOString() };
+    setSocialLogs((prev) => {
+      const up = [newLog, ...prev];
+      localStorage.setItem('sahasiddhi_social_logs', JSON.stringify(up));
+      return up;
+    });
+  };
+
+  const saveSpiritualLog = async (logData: Omit<SpiritualLog, 'id' | 'created_at'>) => {
+    const newLog: SpiritualLog = { ...logData, id: `spi_${Date.now()}`, created_at: new Date().toISOString() };
+    setSpiritualLogs((prev) => {
+      const up = [newLog, ...prev];
+      localStorage.setItem('sahasiddhi_spiritual_logs', JSON.stringify(up));
+      return up;
+    });
+  };
+
+  const saveVisionGoal = async (goalData: Omit<LifeVisionGoal, 'id' | 'created_at' | 'updated_at'>) => {
+    const newGoal: LifeVisionGoal = {
+      ...goalData,
+      id: `vis_${Date.now()}`,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    };
+    setVisionGoals((prev) => {
+      const up = [newGoal, ...prev];
+      localStorage.setItem('sahasiddhi_vision_goals', JSON.stringify(up));
+      return up;
+    });
+  };
+
+  const updateVisionGoalProgress = async (id: string, progress: number) => {
+    setVisionGoals((prev) => {
+      const up = prev.map((g) => (g.id === id ? { ...g, progress_percentage: progress, updated_at: new Date().toISOString() } : g));
+      localStorage.setItem('sahasiddhi_vision_goals', JSON.stringify(up));
+      return up;
+    });
+  };
+
+  const saveKnowledgeNote = async (noteData: Omit<KnowledgeNote, 'id' | 'created_at' | 'updated_at'>) => {
+    const newNote: KnowledgeNote = {
+      ...noteData,
+      id: `note_${Date.now()}`,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    };
+    setKnowledgeNotes((prev) => {
+      const up = [newNote, ...prev];
+      localStorage.setItem('sahasiddhi_knowledge_notes', JSON.stringify(up));
+      return up;
+    });
+  };
+
+  const saveDecisionLog = async (decisionData: Omit<DecisionLog, 'id' | 'created_at' | 'updated_at'>) => {
+    const newDecision: DecisionLog = {
+      ...decisionData,
+      id: `dec_${Date.now()}`,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    };
+    setDecisionLogs((prev) => {
+      const up = [newDecision, ...prev];
+      localStorage.setItem('sahasiddhi_decision_logs', JSON.stringify(up));
+      return up;
+    });
+  };
+
+  const saveDigitalLog = async (logData: Omit<DigitalWellnessLog, 'id' | 'created_at'>) => {
+    const newLog: DigitalWellnessLog = { ...logData, id: `digi_${Date.now()}`, created_at: new Date().toISOString() };
+    setDigitalLogs((prev) => {
+      const filtered = prev.filter((l) => !(l.user_id === logData.user_id && l.date === logData.date));
+      const up = [newLog, ...filtered];
+      localStorage.setItem('sahasiddhi_digital_logs', JSON.stringify(up));
+      return up;
+    });
+  };
+
+  const saveLifeAudit = async (auditData: Omit<LifeAudit, 'id' | 'created_at'>) => {
+    const newAudit: LifeAudit = { ...auditData, id: `aud_${Date.now()}`, created_at: new Date().toISOString() };
+    setLifeAudits((prev) => {
+      const filtered = prev.filter((a) => !(a.user_id === auditData.user_id && a.audit_type === auditData.audit_type && a.period_label === auditData.period_label));
+      const up = [newAudit, ...filtered];
+      localStorage.setItem('sahasiddhi_life_audits', JSON.stringify(up));
+      return up;
+    });
+  };
+
   const addGoal = async (goalData: Omit<Goal, 'id' | 'current_value'>) => {
     const newGoal: Goal = { ...goalData, id: `goal_${Date.now()}`, current_value: 0 };
     setGoals((prev) => [...prev, newGoal]);
@@ -543,12 +773,36 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         goals,
         headProposals,
         headApprovals,
+        physicalLogs,
+        mentalLogs,
+        careerMilestones,
+        financialRecords,
+        socialLogs,
+        spiritualLogs,
+        visionGoals,
+        knowledgeNotes,
+        decisionLogs,
+        digitalLogs,
+        lifeAudits,
         activeTab,
         setActiveTab,
         selectedDate,
         setSelectedDate,
         theme: 'light',
         toggleTheme: () => {},
+        savePhysicalLog,
+        saveMentalLog,
+        saveCareerMilestone,
+        updateCareerMilestoneProgress,
+        saveFinancialRecord,
+        saveSocialLog,
+        saveSpiritualLog,
+        saveVisionGoal,
+        updateVisionGoalProgress,
+        saveKnowledgeNote,
+        saveDecisionLog,
+        saveDigitalLog,
+        saveLifeAudit,
         createTask,
         createTaskWithFrequency,
         updateTaskTarget,

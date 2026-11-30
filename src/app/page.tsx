@@ -12,6 +12,15 @@ import { DailyTodoPlanner } from '@/components/DailyTodoPlanner';
 import { HeadSelection } from '@/components/HeadSelection';
 import { SupabaseAuthModal } from '@/components/SupabaseAuthModal';
 
+// Complete Life Development System Modules
+import { SixPillarsView } from '@/components/SixPillarsView';
+import { LifeVisionRoadmapView } from '@/components/LifeVisionRoadmapView';
+import { KnowledgeVaultView } from '@/components/KnowledgeVaultView';
+import { DecisionJournalView } from '@/components/DecisionJournalView';
+import { DigitalDisciplineView } from '@/components/DigitalDisciplineView';
+import { SundayLifeAuditView } from '@/components/SundayLifeAuditView';
+import { LifeBalanceDashboardView } from '@/components/LifeBalanceDashboardView';
+
 export default function Home() {
   const { activeTab, currentUser } = useApp();
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
@@ -49,6 +58,20 @@ export default function Home() {
         return <DailyTodoPlanner />;
       case 'head-selection':
         return <HeadSelection />;
+      case 'six-pillars':
+        return <SixPillarsView />;
+      case 'life-balance':
+        return <LifeBalanceDashboardView />;
+      case 'life-vision':
+        return <LifeVisionRoadmapView />;
+      case 'knowledge-vault':
+        return <KnowledgeVaultView />;
+      case 'decision-journal':
+        return <DecisionJournalView />;
+      case 'digital-discipline':
+        return <DigitalDisciplineView />;
+      case 'sunday-audit':
+        return <SundayLifeAuditView />;
       default:
         return <FriendPersonalDashboard friendId={currentUser.id as any} />;
     }
