@@ -20,7 +20,9 @@ import {
   Clock,
   Layers,
   Sparkles,
-  Zap
+  Zap,
+  Edit2,
+  X
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
@@ -43,7 +45,9 @@ export const FriendPersonalDashboard: React.FC<FriendPersonalDashboardProps> = (
     createTaskWithFrequency,
     updateTaskLog,
     addHabitException,
-    addGradualTargetChange
+    addGradualTargetChange,
+    updateTaskDetails,
+    isUserHeadForTask
   } = useApp();
 
   const profile = friends.find((f) => f.id === friendId) || friends[0];
@@ -64,6 +68,13 @@ export const FriendPersonalDashboard: React.FC<FriendPersonalDashboardProps> = (
   const [abyudayFreqType, setAbyudayFreqType] = useState<FrequencyType>('n_times_per_week');
   const [abyudayTargetVal, setAbyudayTargetVal] = useState<number>(4);
   const [abyudaySessions, setAbyudaySessions] = useState<number>(4);
+
+  const [appointedTaskHead, setAppointedTaskHead] = useState<string>('none');
+  
+  // Edit Task Modal State (Head Only)
+  const [editingTask, setEditingTask] = useState<any>(null);
+  const [editTaskTitle, setEditTaskTitle] = useState('');
+  const [editAppointedHead, setEditAppointedHead] = useState<string>('none');
 
   // Exception modal
   const [excTaskId, setExcTaskId] = useState<string | null>(null);
@@ -153,7 +164,8 @@ export const FriendPersonalDashboard: React.FC<FriendPersonalDashboardProps> = (
         priority: 'high',
         is_active: true,
         created_by: currentUser.id,
-        owner_id: friendId
+        owner_id: friendId,
+        appointed_head_id: appointedTaskHead === 'none' ? null : appointedTaskHead
       },
       {
         targetValue: nitishFreqType === 'n_times_per_week' ? nitishSessions : nitishTargetVal,
@@ -169,6 +181,32 @@ export const FriendPersonalDashboard: React.FC<FriendPersonalDashboardProps> = (
 
     setShowCreateModal(false);
     setTaskTitle('');
+    setAppointedTaskHead('none');
+  };
+
+  const openEditTaskModal = (task: any) => {
+    if (!isUserHeadForTask(task)) {
+      const headName = task.appointed_head_id
+        ? friends.find((f) => f.id === task.appointed_head_id)?.full_name
+        : friends.find((f) => f.id === group.current_head_id)?.full_name || 'the Head';
+      alert(`Only the designated Head (${headName}) is authorized to change this task!`);
+      return;
+    }
+    setEditingTask(task);
+    setEditTaskTitle(task.title);
+    setEditAppointedHead(task.appointed_head_id || 'none');
+  };
+
+  const handleSaveTaskEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingTask) return;
+
+    await updateTaskDetails(editingTask.id, {
+      title: editTaskTitle,
+      appointed_head_id: editAppointedHead === 'none' ? null : editAppointedHead
+    });
+
+    setEditingTask(null);
   };
 
   const handleSaveException = async (e: React.FormEvent) => {
@@ -362,9 +400,17 @@ export const FriendPersonalDashboard: React.FC<FriendPersonalDashboardProps> = (
                             <Square className="w-5 h-5" />
                           </button>
                           <div>
-                            <span className="font-serif font-semibold text-sm text-[#2B2521] ">
-                              {task.title}
-                            </span>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-serif font-semibold text-sm text-[#2B2521] ">
+                                {task.title}
+                              </span>
+                              {task.appointed_head_id && (
+                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#FDF7E7] text-[#9A6700] border border-[#F3DE9A] text-[10px] font-bold">
+                                  <Crown className="w-2.5 h-2.5 text-[#C2820C]" />
+                                  Head: {friends.find((f) => f.id === task.appointed_head_id)?.full_name.split(' ')[0]}
+                                </span>
+                              )}
+                            </div>
                             <div className="flex items-center gap-2 mt-0.5 text-xs text-[#78716C]">
                               <span>Target: {target.target_value} {task.unit}</span>
                               <span>•</span>
@@ -373,8 +419,19 @@ export const FriendPersonalDashboard: React.FC<FriendPersonalDashboardProps> = (
                           </div>
                         </div>
 
-                        {/* Numeric input & Exception trigger */}
-                        <div className="flex items-center gap-3">
+                        {/* Numeric input, Edit (Head only), & Exception trigger */}
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => openEditTaskModal(task)}
+                            className={`p-1.5 rounded-lg border text-xs transition-colors ${
+                              isUserHeadForTask(task)
+                                ? 'bg-white hover:bg-[#EFEAE1] border-[#E8E2D5] text-[#C2820C]'
+                                : 'bg-white/50 border-[#E8E2D5] text-[#A8A29E] cursor-not-allowed opacity-60'
+                            }`}
+                            title={isUserHeadForTask(task) ? 'Edit Task (Head Action)' : 'Only appointed Head can change this task'}
+                          >
+                            {isUserHeadForTask(task) ? <Edit2 className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
+                          </button>
                           {isViewingSelf && task.measurement_type !== 'boolean' && (
                             <div className="flex items-center gap-1.5">
                               <input
@@ -521,6 +578,24 @@ export const FriendPersonalDashboard: React.FC<FriendPersonalDashboardProps> = (
               </div>
             </div>
 
+            <div>
+              <label className="text-xs font-semibold text-[#78716C] block mb-1">
+                Appoint Task Head (Optional)
+              </label>
+              <select
+                value={appointedTaskHead}
+                onChange={(e) => setAppointedTaskHead(e.target.value)}
+                className="w-full bg-white border border-[#DFD7C7] rounded-xl px-3 py-2 text-xs text-[#2B2521] outline-none"
+              >
+                <option value="none">Use Group Head (Default)</option>
+                <option value="usr_nitish">Nitish</option>
+                <option value="usr_abyuday">Abyuday</option>
+              </select>
+              <p className="text-[11px] text-[#78716C] mt-1">
+                Designate a specific head who alone has authority to edit this task and its targets.
+              </p>
+            </div>
+
             <div className="grid grid-cols-2 gap-3 pt-2">
               <div className="p-3 rounded-xl bg-[#F5EEDC]  border border-[#DFD3BA] ">
                 <span className="text-[11px] font-bold text-[#A16207] block mb-1">Nitish Target</span>
@@ -557,6 +632,74 @@ export const FriendPersonalDashboard: React.FC<FriendPersonalDashboardProps> = (
                 className="px-4 py-2 bg-[#C2820C] hover:bg-[#A16207] text-white rounded-xl text-xs font-semibold shadow-xs"
               >
                 Create Habit
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* EDIT TASK MODAL (HEAD RESTRICTED) */}
+      {editingTask && (
+        <div className="fixed inset-0 z-50 bg-[#1C1917]/70 backdrop-blur-xs flex items-center justify-center p-4">
+          <form
+            onSubmit={handleSaveTaskEdit}
+            className="bg-white border border-[#E8E2D5] rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-4 shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-[#E8E2D5] pb-3">
+              <h3 className="text-base font-serif font-bold text-[#2B2521] flex items-center gap-2">
+                <Crown className="w-4 h-4 text-[#C2820C]" /> Edit Habit (Head Action)
+              </h3>
+              <button
+                type="button"
+                onClick={() => setEditingTask(null)}
+                className="text-[#78716C] hover:text-[#2B2521]"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div>
+              <label className="text-xs font-semibold text-[#78716C] block mb-1">Habit Title</label>
+              <input
+                type="text"
+                required
+                value={editTaskTitle}
+                onChange={(e) => setEditTaskTitle(e.target.value)}
+                className="w-full bg-[#FAF8F5] border border-[#E8E2D5] rounded-xl px-3 py-2 text-sm text-[#2B2521] outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="text-xs font-semibold text-[#78716C] block mb-1">
+                Appoint Task Head (Optional)
+              </label>
+              <select
+                value={editAppointedHead}
+                onChange={(e) => setEditAppointedHead(e.target.value)}
+                className="w-full bg-[#FAF8F5] border border-[#E8E2D5] rounded-xl px-3 py-2 text-sm text-[#2B2521] outline-none"
+              >
+                <option value="none">No Specific Head (Use Group Head)</option>
+                <option value="usr_nitish">Nitish</option>
+                <option value="usr_abyuday">Abyuday</option>
+              </select>
+              <p className="text-[11px] text-[#78716C] mt-1">
+                Only the designated Head for this task can make modifications or adjust settings.
+              </p>
+            </div>
+
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E8E2D5]">
+              <button
+                type="button"
+                onClick={() => setEditingTask(null)}
+                className="px-4 py-2 border border-[#E8E2D5] text-[#78716C] hover:text-[#2B2521] text-xs font-semibold rounded-xl"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-5 py-2 bg-[#C2820C] hover:bg-[#A16207] text-white text-xs font-semibold rounded-xl shadow-xs"
+              >
+                Save Changes (Head Only)
               </button>
             </div>
           </form>

@@ -54,6 +54,9 @@ interface AppContextType {
     abyudayConfig: { targetValue: number; freqType: FrequencyType; config: ScheduleConfig }
   ) => Promise<void>;
   updateTaskTarget: (taskId: string, userId: string, newTarget: number, effectiveDate: string, reason: string) => Promise<void>;
+  updateTaskDetails: (taskId: string, updates: Partial<Task>) => Promise<void>;
+  updateTodoDetails: (todoId: string, updates: Partial<DailyTodo>) => Promise<void>;
+  isUserHeadForTask: (taskOrTodo: Task | DailyTodo) => boolean;
   updateTaskLog: (taskId: string, date: string, actualValue: number | null, notes?: string, isPrivate?: boolean) => Promise<void>;
   addHabitException: (taskId: string, exceptionType: any, startDate: string, endDate: string, reason: string) => Promise<void>;
   proposeHead: (candidateId: string, reason: string) => Promise<void>;
@@ -284,6 +287,54 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   };
 
+  // Helper to check if current user is authorized Head for a task or todo
+  const isUserHeadForTask = (item: Task | DailyTodo): boolean => {
+    // If the task has an appointed head, that person is the Head for this task.
+    // If appointed_head_id is not set (optional), the group's mutually approved head is the Head.
+    const effectiveHeadId = item.appointed_head_id || group.current_head_id;
+    return !!effectiveHeadId && effectiveHeadId === currentUser.id;
+  };
+
+  // Update Task details (title, appointed_head_id, priority, etc.) - Only authorized Head
+  const updateTaskDetails = async (taskId: string, updates: Partial<Task>) => {
+    const targetTask = tasks.find((t) => t.id === taskId);
+    if (!targetTask) return;
+
+    if (!isUserHeadForTask(targetTask)) {
+      const appointedName = targetTask.appointed_head_id
+        ? friends.find((f) => f.id === targetTask.appointed_head_id)?.full_name
+        : friends.find((f) => f.id === group.current_head_id)?.full_name || 'the Head';
+      alert(`Changes for this task are strictly restricted to its Head: ${appointedName}!`);
+      return;
+    }
+
+    setTasks((prev) => {
+      const up = prev.map((t) => (t.id === taskId ? { ...t, ...updates, updated_at: new Date().toISOString() } : t));
+      localStorage.setItem('sahasiddhi_tasks', JSON.stringify(up));
+      return up;
+    });
+  };
+
+  // Update Todo details (title, appointed_head_id, priority, recurrence, etc.) - Only authorized Head
+  const updateTodoDetails = async (todoId: string, updates: Partial<DailyTodo>) => {
+    const targetTodo = todos.find((t) => t.id === todoId);
+    if (!targetTodo) return;
+
+    if (!isUserHeadForTask(targetTodo)) {
+      const appointedName = targetTodo.appointed_head_id
+        ? friends.find((f) => f.id === targetTodo.appointed_head_id)?.full_name
+        : friends.find((f) => f.id === group.current_head_id)?.full_name || 'the Head';
+      alert(`Changes for this task are strictly restricted to its Head: ${appointedName}!`);
+      return;
+    }
+
+    setTodos((prev) => {
+      const up = prev.map((t) => (t.id === todoId ? { ...t, ...updates, updated_at: new Date().toISOString() } : t));
+      localStorage.setItem('sahasiddhi_todos', JSON.stringify(up));
+      return up;
+    });
+  };
+
   // 4. Gradual Target Progression (Schedule future target change)
   const addGradualTargetChange = async (
     taskId: string,
@@ -293,8 +344,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     effectiveFrom: string,
     reason: string
   ) => {
-    if (group.current_head_id !== currentUser.id) {
-      alert('Only the mutually approved Head has permission to schedule target changes!');
+    const targetTask = tasks.find((t) => t.id === taskId);
+    const isAuthorized = targetTask ? isUserHeadForTask(targetTask) : group.current_head_id === currentUser.id;
+
+    if (!isAuthorized) {
+      alert('Only the authorized Head for this task has permission to change targets!');
       return;
     }
 
@@ -498,6 +552,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         createTask,
         createTaskWithFrequency,
         updateTaskTarget,
+        updateTaskDetails,
+        updateTodoDetails,
+        isUserHeadForTask,
         updateTaskLog,
         addHabitException,
         proposeHead,

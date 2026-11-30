@@ -102,6 +102,7 @@ export interface Task {
   created_at: string;
   updated_at: string;
   owner_id?: string;
+  appointed_head_id?: string | null; // Optional appointed head for this task
 }
 
 export interface TaskTarget {
@@ -200,6 +201,7 @@ export interface DailyTodo {
   recurrence?: 'today_only' | 'daily_recurring';
   completed_dates?: string[];
   completed_at?: string | null;
+  appointed_head_id?: string | null; // Optional appointed head for this todo/task
   created_at: string;
   updated_at: string;
 }
