@@ -20,6 +20,7 @@ import { DecisionJournalView } from '@/components/DecisionJournalView';
 import { DigitalDisciplineView } from '@/components/DigitalDisciplineView';
 import { SundayLifeAuditView } from '@/components/SundayLifeAuditView';
 import { LifeBalanceDashboardView } from '@/components/LifeBalanceDashboardView';
+import { MutualChallengesView } from '@/components/MutualChallengesView';
 
 export default function Home() {
   const { activeTab, currentUser } = useApp();
@@ -72,6 +73,8 @@ export default function Home() {
         return <DigitalDisciplineView />;
       case 'sunday-audit':
         return <SundayLifeAuditView />;
+      case 'mutual-challenges':
+        return <MutualChallengesView />;
       default:
         return <FriendPersonalDashboard friendId={currentUser.id as any} />;
     }

@@ -400,3 +400,24 @@ export interface LifeAudit {
   is_private: boolean;
   created_at: string;
 }
+
+// ==============================================================================
+// MUTUAL MICRO-CHALLENGES (7-Day & 21-Day Shared Sprints)
+// ==============================================================================
+
+export interface MutualChallenge {
+  id: string;
+  title: string;
+  description: string;
+  pillar: LifePillar;
+  duration_days: 7 | 14 | 21 | 30;
+  start_date: string;
+  end_date: string;
+  created_by: string;
+  rules: string[];
+  nitish_completed_dates: string[];
+  abyuday_completed_dates: string[];
+  status: 'active' | 'completed' | 'abandoned';
+  reward_notes?: string;
+  created_at: string;
+}

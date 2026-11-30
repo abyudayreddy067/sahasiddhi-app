@@ -28,7 +28,8 @@ import {
   KnowledgeNote,
   DecisionLog,
   DigitalWellnessLog,
-  LifeAudit
+  LifeAudit,
+  MutualChallenge
 } from '@/types/database';
 import { FRIEND_NITISH, FRIEND_ABYUDAY, INITIAL_GROUP } from '@/lib/initialData';
 import { evaluateFrequencyProgress } from '@/lib/frequencyScoring';
@@ -63,6 +64,7 @@ interface AppContextType {
   decisionLogs: DecisionLog[];
   digitalLogs: DigitalWellnessLog[];
   lifeAudits: LifeAudit[];
+  mutualChallenges: MutualChallenge[];
   activeTab: string;
   setActiveTab: (tab: string) => void;
   selectedDate: string;
@@ -70,6 +72,8 @@ interface AppContextType {
   theme: 'light' | 'dark';
   toggleTheme: () => void;
   // Dynamic Actions
+  saveMutualChallenge: (challenge: Omit<MutualChallenge, 'id' | 'created_at'>) => Promise<void>;
+  toggleChallengeCheckin: (challengeId: string, userId: string, date: string) => Promise<void>;
   savePhysicalLog: (log: Omit<PhysicalHealthLog, 'id' | 'created_at'>) => Promise<void>;
   saveMentalLog: (log: Omit<MentalWellnessLog, 'id' | 'created_at'>) => Promise<void>;
   saveCareerMilestone: (milestone: Omit<CareerMilestone, 'id' | 'created_at'>) => Promise<void>;
@@ -136,6 +140,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [decisionLogs, setDecisionLogs] = useState<DecisionLog[]>([]);
   const [digitalLogs, setDigitalLogs] = useState<DigitalWellnessLog[]>([]);
   const [lifeAudits, setLifeAudits] = useState<LifeAudit[]>([]);
+  const [mutualChallenges, setMutualChallenges] = useState<MutualChallenge[]>([]);
 
   const [categories, setCategories] = useState<TaskCategory[]>([
     { id: 'cat_health', name: 'Physical Health', slug: 'physical', icon: 'HeartPulse', color: '#10b981' },
@@ -214,6 +219,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     const sAud = localStorage.getItem('sahasiddhi_life_audits');
     if (sAud) setLifeAudits(JSON.parse(sAud));
+
+    const sChall = localStorage.getItem('sahasiddhi_mutual_challenges');
+    if (sChall) setMutualChallenges(JSON.parse(sChall));
   }, []);
 
   const toggleTheme = () => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
@@ -727,6 +735,41 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   };
 
+  const saveMutualChallenge = async (challengeData: Omit<MutualChallenge, 'id' | 'created_at'>) => {
+    const newChall: MutualChallenge = {
+      ...challengeData,
+      id: `chall_${Date.now()}`,
+      created_at: new Date().toISOString()
+    };
+    setMutualChallenges((prev) => {
+      const up = [newChall, ...prev];
+      localStorage.setItem('sahasiddhi_mutual_challenges', JSON.stringify(up));
+      return up;
+    });
+  };
+
+  const toggleChallengeCheckin = async (challengeId: string, userId: string, date: string) => {
+    setMutualChallenges((prev) => {
+      const up = prev.map((c) => {
+        if (c.id === challengeId) {
+          const isNitish = userId === FRIEND_NITISH.id;
+          const currentDates = isNitish ? c.nitish_completed_dates : c.abyuday_completed_dates;
+          const exists = currentDates.includes(date);
+          const updatedDates = exists ? currentDates.filter((d) => d !== date) : [...currentDates, date];
+
+          return {
+            ...c,
+            nitish_completed_dates: isNitish ? updatedDates : c.nitish_completed_dates,
+            abyuday_completed_dates: !isNitish ? updatedDates : c.abyuday_completed_dates
+          };
+        }
+        return c;
+      });
+      localStorage.setItem('sahasiddhi_mutual_challenges', JSON.stringify(up));
+      return up;
+    });
+  };
+
   const addGoal = async (goalData: Omit<Goal, 'id' | 'current_value'>) => {
     const newGoal: Goal = { ...goalData, id: `goal_${Date.now()}`, current_value: 0 };
     setGoals((prev) => [...prev, newGoal]);
@@ -784,6 +827,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         decisionLogs,
         digitalLogs,
         lifeAudits,
+        mutualChallenges,
         activeTab,
         setActiveTab,
         selectedDate,
@@ -803,6 +847,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         saveDecisionLog,
         saveDigitalLog,
         saveLifeAudit,
+        saveMutualChallenge,
+        toggleChallengeCheckin,
         createTask,
         createTaskWithFrequency,
         updateTaskTarget,

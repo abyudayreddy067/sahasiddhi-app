@@ -17,7 +17,9 @@ import {
   BookOpen,
   Scale,
   Smartphone,
-  FileText
+  FileText,
+  Zap,
+  Trophy
 } from 'lucide-react';
 
 export const TopNavigation: React.FC = () => {
@@ -228,6 +230,18 @@ export const TopNavigation: React.FC = () => {
           <div className="h-4 w-px bg-[#E8E2D5] mx-1" />
 
           {/* SHARED & HEAD */}
+          <button
+            onClick={() => setActiveTab('mutual-challenges')}
+            className={`px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-all flex items-center gap-1.5 ${
+              activeTab === 'mutual-challenges'
+                ? 'bg-[#FDF7E7] text-[#9A6700] border border-[#F3DE9A] font-semibold'
+                : 'text-[#78716C] hover:text-[#2B2521]'
+            }`}
+          >
+            <Zap className="w-3.5 h-3.5 text-[#C2820C]" />
+            <span>Sprints / Challenges</span>
+          </button>
+
           <button
             onClick={() => setActiveTab('dedicated-stats')}
             className={`px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-all flex items-center gap-1.5 ${
