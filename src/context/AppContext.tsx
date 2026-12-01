@@ -227,7 +227,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (storedTodos) setTodos(JSON.parse(storedTodos));
 
     // Sync from Backend DB (/api/sync -> Supabase) if configured
-    if (isSupabaseConfigured && supabase) {
+    const syncFromServer = () => {
+      if (!isSupabaseConfigured || !supabase) return;
       fetch('/api/sync')
         .then((res) => (res.ok ? res.json() : null))
         .then((data) => {
@@ -260,7 +261,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         .catch(() => {
           // Fallback to localStorage silently
         });
-    }
+    };
+
+    syncFromServer();
+    const intervalId = setInterval(syncFromServer, 15000);
+    window.addEventListener('focus', syncFromServer);
+    return () => {
+      clearInterval(intervalId);
+      window.removeEventListener('focus', syncFromServer);
+    };
   }, []);
 
   const toggleTheme = () => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
@@ -328,6 +337,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return up;
     });
 
+    if (isSupabaseConfigured && supabase) {
+      supabase.from('tasks').insert(newTask).then(({ error }) => {
+        if (error) console.warn('Supabase tasks insert:', error.message);
+      });
+      supabase.from('task_targets').insert([targetNitish, targetAbyuday]).then(({ error }) => {
+        if (error) console.warn('Supabase task_targets insert:', error.message);
+      });
+    }
+
     setTargets((prev) => {
       const up = [...prev, targetNitish, targetAbyuday];
       localStorage.setItem('sahasiddhi_targets', JSON.stringify(up));
@@ -373,6 +391,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const copy = existingIdx >= 0 ? [...prev] : [...prev, updatedLog];
       if (existingIdx >= 0) copy[existingIdx] = updatedLog;
       localStorage.setItem('sahasiddhi_logs', JSON.stringify(copy));
+      if (isSupabaseConfigured && supabase) {
+        supabase.from('task_logs').upsert(updatedLog).then(({ error }) => {
+          if (error) console.warn('Supabase task_logs upsert:', error.message);
+        });
+      }
       return copy;
     });
 
