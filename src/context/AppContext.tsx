@@ -158,6 +158,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     setSelectedDate(new Date().toISOString().split('T')[0]);
 
+    // One-time clean slate to remove all previously added tasks/todos across both accounts
+    if (!localStorage.getItem('sahasiddhi_clean_slate_v1')) {
+      localStorage.removeItem('sahasiddhi_tasks');
+      localStorage.removeItem('sahasiddhi_targets');
+      localStorage.removeItem('sahasiddhi_logs');
+      localStorage.removeItem('sahasiddhi_todos');
+      localStorage.setItem('sahasiddhi_clean_slate_v1', 'true');
+      fetch('/api/sync', { method: 'DELETE' }).catch(() => {});
+    }
+
     // Restore locally or from Supabase
     const storedTasks = localStorage.getItem('sahasiddhi_tasks');
     if (storedTasks) setTasks(JSON.parse(storedTasks));

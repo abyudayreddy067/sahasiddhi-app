@@ -36,3 +36,15 @@ export async function GET(req: Request) {
     todos: []
   });
 }
+
+export async function DELETE() {
+  if (isSupabaseConfigured && supabase) {
+    await Promise.all([
+      supabase.from('task_logs').delete().neq('id', ''),
+      supabase.from('task_targets').delete().neq('id', ''),
+      supabase.from('tasks').delete().neq('id', ''),
+      supabase.from('daily_todos').delete().neq('id', '')
+    ]);
+  }
+  return NextResponse.json({ cleared: true });
+}
