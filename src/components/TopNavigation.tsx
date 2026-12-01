@@ -58,43 +58,17 @@ export const TopNavigation: React.FC = () => {
             </div>
           </div>
 
-          {/* DEDICATED INDEPENDENT FRIEND TABS */}
-          <div className="flex items-center p-1 bg-[#EFEAE1] rounded-xl border border-[#DFD7C7] shadow-xs">
-            {friends.map((friend) => {
-              const isSelected = currentUser.id === friend.id;
-              const isFriendHead = group.current_head_id === friend.id;
-              return (
-                <button
-                  key={friend.id}
-                  onClick={() => {
-                    setCurrentUser(friend);
-                    setActiveTab(friend.id === 'usr_nitish' ? 'nitish-tab' : 'abyuday-tab');
-                  }}
-                  className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                    isSelected
-                      ? 'bg-white text-[#2B2521] shadow-xs border border-[#DFD7C7]'
-                      : 'text-[#78716C] hover:text-[#2B2521]'
-                  }`}
-                >
-                  <div
-                    className="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-xs"
-                    style={{ backgroundColor: friend.id === 'usr_nitish' ? '#C2820C' : '#15803D' }}
-                  >
-                    {friend.full_name.charAt(0)}
-                  </div>
-                  <span>{friend.full_name}</span>
-                  {isFriendHead && (
-                    <Crown className="w-3 h-3 text-[#C2820C] fill-[#C2820C]" />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* User profile indicator */}
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#78716C]">
-            <span className="w-2 h-2 rounded-full bg-[#15803D]" />
-            <span>{currentUser.full_name}&apos;s Session</span>
+          {/* Authenticated User Badge (No cross-user toggle) */}
+          <div className="flex items-center gap-2.5 px-3.5 py-1.5 bg-[#FAF8F5] rounded-xl border border-[#E8E2D5] text-xs font-semibold text-[#2B2521]">
+            <div
+              className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-xs"
+              style={{ backgroundColor: currentUser.id === 'usr_nitish' ? '#C2820C' : '#15803D' }}
+            >
+              {currentUser.full_name.charAt(0)}
+            </div>
+            <span>{currentUser.full_name}</span>
+            {isHead && <Crown className="w-3.5 h-3.5 text-[#C2820C] fill-[#C2820C]" />}
+            <span className="w-2 h-2 rounded-full bg-[#15803D] ml-1" />
           </div>
         </div>
 

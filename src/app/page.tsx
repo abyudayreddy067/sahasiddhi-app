@@ -44,9 +44,8 @@ export default function Home() {
   const renderCurrentView = () => {
     switch (activeTab) {
       case 'nitish-tab':
-        return <FriendPersonalDashboard friendId="usr_nitish" />;
       case 'abyuday-tab':
-        return <FriendPersonalDashboard friendId="usr_abyuday" />;
+        return <FriendPersonalDashboard friendId={currentUser.id as 'usr_nitish' | 'usr_abyuday'} />;
       case 'calendar-stats':
         return <InteractiveCalendarView />;
       case 'dedicated-stats':
