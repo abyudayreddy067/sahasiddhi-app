@@ -91,6 +91,47 @@ export const DedicatedStatisticsView: React.FC = () => {
       });
     });
 
+    // 4. Include Planner Todos assigned to userId
+    const userTodos = todos.filter((t) => t.assigned_to?.includes(userId) || t.created_by === userId);
+    const isTodoDoneOn = (t: any, dStr: string) => {
+      const assignees = t.assigned_to && t.assigned_to.length > 0 ? t.assigned_to : [t.created_by];
+      if (t.recurrence === 'daily_recurring') {
+        if (t.completed_dates_by_user) return (t.completed_dates_by_user[userId] || []).includes(dStr);
+        return assignees.length === 1 && (t.completed_dates?.includes(dStr) || false);
+      }
+      if (t.completed_by) return t.completed_by[userId] === true;
+      return assignees.length === 1 && t.status === 'completed';
+    };
+
+    userTodos.forEach((t) => {
+      if (t.recurrence === 'daily_recurring' || t.due_date === selectedDate || !t.due_date) {
+        dScheduled++;
+        if (isTodoDoneOn(t, selectedDate)) dCompleted++;
+      }
+    });
+
+    weekDates.forEach((dStr) => {
+      userTodos.forEach((t) => {
+        if (t.recurrence === 'daily_recurring' || t.due_date === dStr) {
+          wScheduled++;
+          if (isTodoDoneOn(t, dStr)) wCompleted++;
+        }
+      });
+    });
+
+    monthDates.forEach((dStr) => {
+      userTodos.forEach((t) => {
+        if (t.recurrence === 'daily_recurring' || t.due_date === dStr) {
+          mScheduled++;
+          if (isTodoDoneOn(t, dStr)) {
+            mCompleted++;
+          } else if (dStr < todayStr) {
+            mMissed++;
+          }
+        }
+      });
+    });
+
     return {
       dailyPct: dScheduled > 0 ? Math.round((dCompleted / dScheduled) * 100) : 0,
       dCompleted,

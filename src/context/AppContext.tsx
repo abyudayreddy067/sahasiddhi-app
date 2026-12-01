@@ -225,6 +225,42 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     const storedTodos = localStorage.getItem('sahasiddhi_todos');
     if (storedTodos) setTodos(JSON.parse(storedTodos));
+
+    // Sync from Backend DB (/api/sync -> Supabase) if configured
+    if (isSupabaseConfigured && supabase) {
+      fetch('/api/sync')
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!data) return;
+          if (Array.isArray(data.tasks) && data.tasks.length > 0) {
+            setTasks(data.tasks);
+            localStorage.setItem('sahasiddhi_tasks', JSON.stringify(data.tasks));
+          }
+          if (Array.isArray(data.targets) && data.targets.length > 0) {
+            setTargets(data.targets);
+            localStorage.setItem('sahasiddhi_targets', JSON.stringify(data.targets));
+          }
+          if (Array.isArray(data.logs) && data.logs.length > 0) {
+            setTaskLogs(data.logs);
+            localStorage.setItem('sahasiddhi_logs', JSON.stringify(data.logs));
+          }
+          if (data.group) {
+            setGroup(data.group);
+            localStorage.setItem('sahasiddhi_group', JSON.stringify(data.group));
+          }
+          if (Array.isArray(data.proposals) && data.proposals.length > 0) {
+            setHeadProposals(data.proposals);
+            localStorage.setItem('sahasiddhi_proposals', JSON.stringify(data.proposals));
+          }
+          if (Array.isArray(data.todos) && data.todos.length > 0) {
+            setTodos(data.todos);
+            localStorage.setItem('sahasiddhi_todos', JSON.stringify(data.todos));
+          }
+        })
+        .catch(() => {
+          // Fallback to localStorage silently
+        });
+    }
   }, []);
 
   const toggleTheme = () => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
@@ -429,6 +465,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setTodos((prev) => {
       const up = prev.map((t) => (t.id === todoId ? { ...t, ...updates, updated_at: new Date().toISOString() } : t));
       localStorage.setItem('sahasiddhi_todos', JSON.stringify(up));
+      const updatedItem = up.find((t) => t.id === todoId);
+      if (updatedItem && isSupabaseConfigured && supabase) {
+        supabase
+          .from('daily_todos')
+          .update({
+            status: updatedItem.status,
+            completed_dates: updatedItem.completed_dates,
+            completed_by: updatedItem.completed_by,
+            completed_dates_by_user: updatedItem.completed_dates_by_user,
+            completed_at: updatedItem.completed_at,
+            updated_at: updatedItem.updated_at
+          })
+          .eq('id', todoId)
+          .then(({ error }) => {
+            if (error) console.warn('Supabase daily_todos update:', error.message);
+          });
+      }
       return up;
     });
   };
@@ -561,6 +614,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       localStorage.setItem('sahasiddhi_todos', JSON.stringify(up));
       return up;
     });
+    if (isSupabaseConfigured && supabase) {
+      supabase.from('daily_todos').insert(newTodo).then(({ error }) => {
+        if (error) console.warn('Supabase daily_todos insert:', error.message);
+      });
+    }
   };
 
   const toggleTodoStatus = async (todoId: string, userId?: string) => {
@@ -608,6 +666,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         return t;
       });
       localStorage.setItem('sahasiddhi_todos', JSON.stringify(up));
+      const updatedItem = up.find((t) => t.id === todoId);
+      if (updatedItem && isSupabaseConfigured && supabase) {
+        supabase
+          .from('daily_todos')
+          .update({
+            status: updatedItem.status,
+            completed_dates: updatedItem.completed_dates,
+            completed_by: updatedItem.completed_by,
+            completed_dates_by_user: updatedItem.completed_dates_by_user,
+            completed_at: updatedItem.completed_at,
+            updated_at: updatedItem.updated_at
+          })
+          .eq('id', todoId)
+          .then(({ error }) => {
+            if (error) console.warn('Supabase daily_todos update:', error.message);
+          });
+      }
       return up;
     });
   };
