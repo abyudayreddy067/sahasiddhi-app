@@ -155,11 +155,21 @@ export const FriendPersonalDashboard: React.FC<FriendPersonalDashboardProps> = (
   });
 
   const totalScheduled = pendingTasksList.length + completedTasksList.length;
-  const completedPlannerCount = plannerTodosForDate.filter((t) =>
-    t.recurrence === 'daily_recurring'
-      ? t.completed_dates?.includes(selectedDate) || false
-      : t.status === 'completed'
-  ).length;
+  const isPlannerTodoDoneForFriend = (t: any) => {
+    const assignees = t.assigned_to && t.assigned_to.length > 0 ? t.assigned_to : [t.created_by];
+    if (t.recurrence === 'daily_recurring') {
+      if (t.completed_dates_by_user) {
+        return (t.completed_dates_by_user[friendId] || []).includes(selectedDate);
+      }
+      return assignees.length === 1 && (t.completed_dates?.includes(selectedDate) || false);
+    }
+    if (t.completed_by) {
+      return t.completed_by[friendId] === true;
+    }
+    return assignees.length === 1 && t.status === 'completed';
+  };
+
+  const completedPlannerCount = plannerTodosForDate.filter(isPlannerTodoDoneForFriend).length;
   const pendingPlannerCount = plannerTodosForDate.length - completedPlannerCount;
   const totalAllScheduled = totalScheduled + plannerTodosForDate.length;
   const totalAllCompleted = completedTasksList.length + completedPlannerCount;
@@ -395,10 +405,7 @@ export const FriendPersonalDashboard: React.FC<FriendPersonalDashboardProps> = (
                 </h3>
                 <div className="space-y-2">
                   {plannerTodosForDate.map((todo) => {
-                    const isDone =
-                      todo.recurrence === 'daily_recurring'
-                        ? todo.completed_dates?.includes(selectedDate) || false
-                        : todo.status === 'completed';
+                    const isDone = isPlannerTodoDoneForFriend(todo);
 
                     return (
                       <div
@@ -412,7 +419,7 @@ export const FriendPersonalDashboard: React.FC<FriendPersonalDashboardProps> = (
                         <div className="flex items-start gap-3">
                           <button
                             onClick={() => {
-                              toggleTodoStatus(todo.id);
+                              toggleTodoStatus(todo.id, friendId);
                               if (!isDone) {
                                 confetti({ particleCount: 25, spread: 50, origin: { y: 0.7 } });
                               }

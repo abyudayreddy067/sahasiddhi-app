@@ -103,7 +103,7 @@ interface AppContextType {
   voteHeadProposal: (proposalId: string, decision: 'approved' | 'rejected', remarks?: string) => Promise<void>;
   addGradualTargetChange: (taskId: string, userId: string, newTarget: number, freqType: FrequencyType, effectiveFrom: string, reason: string) => Promise<void>;
   addTodo: (todo: Omit<DailyTodo, 'id' | 'created_at' | 'updated_at'>) => Promise<void>;
-  toggleTodoStatus: (todoId: string) => Promise<void>;
+  toggleTodoStatus: (todoId: string, userId?: string) => Promise<void>;
   addGoal: (goal: Omit<Goal, 'id' | 'current_value'>) => Promise<void>;
   markNotificationRead: (id: string) => void;
 }
@@ -563,32 +563,44 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   };
 
-  const toggleTodoStatus = async (todoId: string) => {
+  const toggleTodoStatus = async (todoId: string, userId?: string) => {
     const todayStr = selectedDate || new Date().toISOString().split('T')[0];
+    const targetUid = userId || currentUser.id;
 
     setTodos((prev) => {
       const up = prev.map((t) => {
         if (t.id === todoId) {
           const isRecurring = t.recurrence === 'daily_recurring';
-          const completedDates = t.completed_dates || [];
-          const isDoneToday = completedDates.includes(todayStr) || t.status === 'completed';
+          const assignees = t.assigned_to && t.assigned_to.length > 0 ? t.assigned_to : [t.created_by];
 
           if (isRecurring) {
-            const isDoneForDate = completedDates.includes(todayStr);
-            const updatedDates = isDoneForDate
-              ? completedDates.filter((d) => d !== todayStr)
-              : [...completedDates, todayStr];
+            const byUser = { ...(t.completed_dates_by_user || {}) };
+            const userDates = byUser[targetUid] || (t.completed_dates ? [...t.completed_dates] : []);
+            const isDoneForDate = userDates.includes(todayStr);
+            const updatedUserDates = isDoneForDate
+              ? userDates.filter((d) => d !== todayStr)
+              : [...userDates, todayStr];
+            byUser[targetUid] = updatedUserDates;
+
+            const allDoneToday = assignees.every((uid) => (byUser[uid] || []).includes(todayStr));
             return {
               ...t,
-              completed_dates: updatedDates,
-              status: updatedDates.includes(todayStr) ? ('completed' as const) : ('not_started' as const),
+              completed_dates_by_user: byUser,
+              completed_dates: updatedUserDates,
+              status: allDoneToday ? ('completed' as const) : ('not_started' as const),
               updated_at: new Date().toISOString()
             };
           } else {
+            const byUser = { ...(t.completed_by || {}) };
+            const wasDone = byUser[targetUid] ?? (t.status === 'completed' && assignees.length === 1);
+            byUser[targetUid] = !wasDone;
+
+            const allDone = assignees.every((uid) => byUser[uid] === true);
             return {
               ...t,
-              status: isDoneToday ? ('not_started' as const) : ('completed' as const),
-              completed_at: isDoneToday ? null : new Date().toISOString(),
+              completed_by: byUser,
+              status: allDone ? ('completed' as const) : ('not_started' as const),
+              completed_at: allDone ? new Date().toISOString() : null,
               updated_at: new Date().toISOString()
             };
           }

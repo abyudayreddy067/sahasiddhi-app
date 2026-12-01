@@ -200,6 +200,8 @@ export interface DailyTodo {
   assigned_to?: string[];
   recurrence?: 'today_only' | 'daily_recurring';
   completed_dates?: string[];
+  completed_by?: Record<string, boolean>;
+  completed_dates_by_user?: Record<string, string[]>;
   completed_at?: string | null;
   appointed_head_id?: string | null; // Optional appointed head for this todo/task
   created_at: string;

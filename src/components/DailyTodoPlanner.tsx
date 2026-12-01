@@ -115,12 +115,19 @@ export const DailyTodoPlanner: React.FC = () => {
     return todo.assigned_to?.includes(userId) || todo.created_by === userId;
   };
 
-  // Check if a task is marked complete for selected date
-  const isTodoCompleteOnDate = (todo: any, dateStr: string) => {
+  // Check if a task is marked complete for selected date for currentUser
+  const isTodoCompleteOnDate = (todo: any, dateStr: string, userId: string = currentUser.id) => {
+    const assignees = todo.assigned_to && todo.assigned_to.length > 0 ? todo.assigned_to : [todo.created_by];
     if (todo.recurrence === 'daily_recurring') {
-      return todo.completed_dates?.includes(dateStr) || false;
+      if (todo.completed_dates_by_user) {
+        return (todo.completed_dates_by_user[userId] || []).includes(dateStr);
+      }
+      return assignees.length === 1 && (todo.completed_dates?.includes(dateStr) || false);
     }
-    return todo.status === 'completed';
+    if (todo.completed_by) {
+      return todo.completed_by[userId] === true;
+    }
+    return assignees.length === 1 && todo.status === 'completed';
   };
 
   // Helper to format Head badge
