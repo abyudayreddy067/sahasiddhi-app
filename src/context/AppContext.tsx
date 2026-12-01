@@ -505,8 +505,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           .update({
             status: updatedItem.status,
             completed_dates: updatedItem.completed_dates,
-            completed_by: updatedItem.completed_by,
-            completed_dates_by_user: updatedItem.completed_dates_by_user,
             completed_at: updatedItem.completed_at,
             updated_at: updatedItem.updated_at
           })
@@ -641,14 +639,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const addTodo = async (todoData: Omit<DailyTodo, 'id' | 'created_at' | 'updated_at'>) => {
-    const newTodo: DailyTodo = { ...todoData, id: `todo_${Date.now()}`, created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+    const newId = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `todo_${Date.now()}`;
+    const newTodo: DailyTodo = { ...todoData, id: newId, created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
     setTodos((prev) => {
       const up = [...prev, newTodo];
       localStorage.setItem('sahasiddhi_todos', JSON.stringify(up));
       return up;
     });
     if (isSupabaseConfigured && supabase) {
-      supabase.from('daily_todos').insert(newTodo).then(({ error }) => {
+      const { completed_by, completed_dates_by_user, ...dbTodo } = newTodo;
+      supabase.from('daily_todos').insert(dbTodo).then(({ error }) => {
         if (error) console.warn('Supabase daily_todos insert:', error.message);
       });
     }
@@ -706,8 +706,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           .update({
             status: updatedItem.status,
             completed_dates: updatedItem.completed_dates,
-            completed_by: updatedItem.completed_by,
-            completed_dates_by_user: updatedItem.completed_dates_by_user,
             completed_at: updatedItem.completed_at,
             updated_at: updatedItem.updated_at
           })
