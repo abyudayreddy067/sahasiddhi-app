@@ -475,13 +475,17 @@ export const FriendPersonalDashboard: React.FC<FriendPersonalDashboardProps> = (
             {/* PENDING TASKS SECTION */}
             <div className="space-y-3">
               <h3 className="text-xs font-bold text-[#78716C] uppercase tracking-wider flex items-center gap-2">
-                <span>Pending Tasks ({pendingTasksList.length})</span>
+                <span>Pending Tasks ({totalAllPending})</span>
               </h3>
 
-              {pendingTasksList.length === 0 ? (
-                <div className="p-4 rounded-2xl bg-[#EBF5ED]  border border-[#B7E4BE]  text-xs font-semibold text-[#15803D] flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4" /> All tasks completed for {selectedDate}!
-                </div>
+              {totalAllPending === 0 ? (
+                totalAllScheduled > 0 ? (
+                  <div className="p-4 rounded-2xl bg-[#EBF5ED]  border border-[#B7E4BE]  text-xs font-semibold text-[#15803D] flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4" /> All tasks completed for {selectedDate}!
+                  </div>
+                ) : (
+                  <p className="text-xs text-[#78716C] italic">No pending tasks for {selectedDate}.</p>
+                )
               ) : (
                 <div className="space-y-2">
                   {pendingTasksList.map(({ task, target, log, progress }) => {
@@ -570,10 +574,10 @@ export const FriendPersonalDashboard: React.FC<FriendPersonalDashboardProps> = (
             {/* COMPLETED TASKS SECTION (WITH TIMESTAMP & UNDO) */}
             <div className="space-y-3 pt-4 border-t border-[#E8E2D5] ">
               <h3 className="text-xs font-bold text-[#15803D] uppercase tracking-wider flex items-center gap-2">
-                <span>Completed Tasks ({completedTasksList.length})</span>
+                <span>Completed Tasks ({totalAllCompleted})</span>
               </h3>
 
-              {completedTasksList.length === 0 ? (
+              {totalAllCompleted === 0 ? (
                 <p className="text-xs text-[#78716C] italic">No completed tasks yet today.</p>
               ) : (
                 <div className="space-y-2">
