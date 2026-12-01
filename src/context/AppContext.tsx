@@ -574,7 +574,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           const isDoneToday = completedDates.includes(todayStr) || t.status === 'completed';
 
           if (isRecurring) {
-            const updatedDates = isDoneToday
+            const isDoneForDate = completedDates.includes(todayStr);
+            const updatedDates = isDoneForDate
               ? completedDates.filter((d) => d !== todayStr)
               : [...completedDates, todayStr];
             return {

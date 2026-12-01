@@ -155,7 +155,16 @@ export const FriendPersonalDashboard: React.FC<FriendPersonalDashboardProps> = (
   });
 
   const totalScheduled = pendingTasksList.length + completedTasksList.length;
-  const completionRate = totalScheduled > 0 ? Math.round((completedTasksList.length / totalScheduled) * 100) : 0;
+  const completedPlannerCount = plannerTodosForDate.filter((t) =>
+    t.recurrence === 'daily_recurring'
+      ? t.completed_dates?.includes(selectedDate) || false
+      : t.status === 'completed'
+  ).length;
+  const pendingPlannerCount = plannerTodosForDate.length - completedPlannerCount;
+  const totalAllScheduled = totalScheduled + plannerTodosForDate.length;
+  const totalAllCompleted = completedTasksList.length + completedPlannerCount;
+  const totalAllPending = pendingTasksList.length + pendingPlannerCount;
+  const completionRate = totalAllScheduled > 0 ? Math.round((totalAllCompleted / totalAllScheduled) * 100) : 0;
 
   const handleCreateTaskSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -313,12 +322,12 @@ export const FriendPersonalDashboard: React.FC<FriendPersonalDashboardProps> = (
           </span>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-3xl font-serif font-black text-[#15803D]">
-              {completedTasksList.length}
+              {totalAllCompleted}
             </span>
-            <span className="text-xs text-[#78716C]">/ {totalScheduled} total</span>
+            <span className="text-xs text-[#78716C]">/ {totalAllScheduled} total</span>
           </div>
           <p className="text-xs text-[#78716C] mt-2">
-            {pendingTasksList.length} tasks pending checkoff
+            {totalAllPending} tasks pending checkoff
           </p>
         </div>
 
