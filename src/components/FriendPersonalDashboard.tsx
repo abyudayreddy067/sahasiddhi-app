@@ -47,8 +47,16 @@ export const FriendPersonalDashboard: React.FC<FriendPersonalDashboardProps> = (
     addHabitException,
     addGradualTargetChange,
     updateTaskDetails,
-    isUserHeadForTask
+    isUserHeadForTask,
+    todos,
+    toggleTodoStatus
   } = useApp();
+
+  const plannerTodosForDate = todos.filter((t) => {
+    const isAssigned = t.assigned_to?.includes(friendId) || t.created_by === friendId;
+    const isForDate = t.recurrence === 'daily_recurring' || t.due_date === selectedDate || !t.due_date;
+    return isAssigned && isForDate;
+  });
 
   const profile = friends.find((f) => f.id === friendId) || friends[0];
   const isViewingSelf = currentUser.id === friendId;
@@ -358,7 +366,7 @@ export const FriendPersonalDashboard: React.FC<FriendPersonalDashboardProps> = (
           )}
         </div>
 
-        {totalScheduled === 0 ? (
+        {totalScheduled === 0 && plannerTodosForDate.length === 0 ? (
           <div className="py-16 px-6 text-center">
             <div className="w-12 h-12 rounded-2xl bg-[#EFEAE1]  text-[#78716C] flex items-center justify-center mx-auto mb-3">
               <Inbox className="w-6 h-6" />
@@ -370,6 +378,84 @@ export const FriendPersonalDashboard: React.FC<FriendPersonalDashboardProps> = (
           </div>
         ) : (
           <div className="space-y-6">
+            {/* PENDING TASKS SECTION */}
+            {plannerTodosForDate.length > 0 && (
+              <div className="space-y-3">
+                <h3 className="text-xs font-bold text-[#78716C] uppercase tracking-wider flex items-center gap-2">
+                  <span>Planner Tasks ({plannerTodosForDate.length})</span>
+                </h3>
+                <div className="space-y-2">
+                  {plannerTodosForDate.map((todo) => {
+                    const isDone =
+                      todo.recurrence === 'daily_recurring'
+                        ? todo.completed_dates?.includes(selectedDate) || false
+                        : todo.status === 'completed';
+
+                    return (
+                      <div
+                        key={todo.id}
+                        className={`p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all ${
+                          isDone
+                            ? 'border-[#B7E4BE] bg-[#EBF5ED]/50'
+                            : 'border-[#E8E2D5] bg-white'
+                        }`}
+                      >
+                        <div className="flex items-start gap-3">
+                          <button
+                            onClick={() => {
+                              toggleTodoStatus(todo.id);
+                              if (!isDone) {
+                                confetti({ particleCount: 25, spread: 50, origin: { y: 0.7 } });
+                              }
+                            }}
+                            disabled={!isViewingSelf}
+                            className={`mt-0.5 p-1 rounded-lg transition-colors ${
+                              isViewingSelf
+                                ? isDone
+                                  ? 'text-[#15803D] hover:bg-[#EBF5ED]'
+                                  : 'hover:bg-[#F5EEDC] text-[#78716C] hover:text-[#C2820C]'
+                                : 'opacity-40 cursor-not-allowed'
+                            }`}
+                            title={isViewingSelf ? (isDone ? 'Undo completion' : 'Click to mark completed') : 'Only task owner can check off'}
+                          >
+                            {isDone ? <CheckSquare2 className="w-5 h-5" /> : <Square className="w-5 h-5" />}
+                          </button>
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span
+                                className={`font-serif font-semibold text-sm ${
+                                  isDone ? 'line-through text-[#78716C]' : 'text-[#2B2521]'
+                                }`}
+                              >
+                                {todo.title}
+                              </span>
+                              <span className="px-1.5 py-0.5 rounded-md bg-[#FAF8F5] text-[#78716C] border border-[#E8E2D5] text-[10px] font-bold">
+                                Planner
+                              </span>
+                              {todo.recurrence === 'daily_recurring' && (
+                                <span className="px-1.5 py-0.5 rounded-md bg-[#EBF5ED] text-[#15803D] border border-[#B7E4BE] text-[10px] font-bold">
+                                  Daily
+                                </span>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-2 mt-0.5 text-xs text-[#78716C]">
+                              <span className="capitalize">Priority: {todo.priority}</span>
+                              {todo.due_date && (
+                                <>
+                                  <span>•</span>
+                                  <span>Due: {todo.due_date}</span>
+                                </>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             {/* PENDING TASKS SECTION */}
             <div className="space-y-3">
               <h3 className="text-xs font-bold text-[#78716C] uppercase tracking-wider flex items-center gap-2">

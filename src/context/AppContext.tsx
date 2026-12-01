@@ -222,6 +222,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     const sChall = localStorage.getItem('sahasiddhi_mutual_challenges');
     if (sChall) setMutualChallenges(JSON.parse(sChall));
+
+    const storedTodos = localStorage.getItem('sahasiddhi_todos');
+    if (storedTodos) setTodos(JSON.parse(storedTodos));
   }, []);
 
   const toggleTheme = () => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
@@ -553,7 +556,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const addTodo = async (todoData: Omit<DailyTodo, 'id' | 'created_at' | 'updated_at'>) => {
     const newTodo: DailyTodo = { ...todoData, id: `todo_${Date.now()}`, created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
-    setTodos((prev) => [...prev, newTodo]);
+    setTodos((prev) => {
+      const up = [...prev, newTodo];
+      localStorage.setItem('sahasiddhi_todos', JSON.stringify(up));
+      return up;
+    });
   };
 
   const toggleTodoStatus = async (todoId: string) => {
